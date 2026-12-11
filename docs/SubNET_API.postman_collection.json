@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "SubNET API - Lab7",
+    "description": "Endpoint-urile API pentru entitatea DnsZone. Porneste API-ul cu: npm run api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "zoneId",
+      "value": "1"
+    },
+    {
+      "key": "newZoneId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Get - toate zonele",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/zones"
+      }
+    },
+    {
+      "name": "Get(id) - o zona",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/zones/{{zoneId}}"
+      }
+    },
+    {
+      "name": "Get(id) - zona inexistenta (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/zones/999"
+      }
+    },
+    {
+      "name": "Post - zona noua (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('newZoneId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/zones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"domainName\": \"postman-test.ro\",\n  \"ownerId\": 1,\n  \"status\": \"active\",\n  \"defaultTtl\": 3600,\n  \"dnssecEnabled\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Post - date invalide (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/zones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"domainName\": \"domeniu_gresit\",\n  \"ownerId\": 1,\n  \"defaultTtl\": 5\n}"
+        }
+      }
+    },
+    {
+      "name": "Post - domeniu duplicat (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/zones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"domainName\": \"proiect-dns.ro\",\n  \"ownerId\": 1\n}"
+        }
+      }
+    },
+    {
+      "name": "Put - actualizare zona (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/zones/{{newZoneId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"domainName\": \"postman-test.ro\",\n  \"ownerId\": 2,\n  \"status\": \"pending\",\n  \"defaultTtl\": 1800,\n  \"dnssecEnabled\": true\n}"
+        },
+        "description": "Ruleaza intai 'Post - zona noua': id-ul zonei create este salvat in variabila newZoneId."
+      }
+    }
+  ]
+}

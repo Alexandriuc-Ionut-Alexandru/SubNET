@@ -1,4 +1,7 @@
 import type { DnsZone } from '../../LibrarieModele';
+import { DOMAIN_REGEX, TTL_MIN, TTL_MAX } from '../../LibrarieModele/ZoneRules';
+
+export { TTL_MIN, TTL_MAX };
 
 export interface SelectOption {
   value: string;
@@ -12,9 +15,6 @@ export const ZONE_STATUSES: SelectOption[] = [
   { value: 'suspended', text: 'Suspendata' },
 ];
 
-const DOMAIN_REGEX = /^(?=.{1,253}$)(?!-)([a-z0-9-]{1,63}(?<!-)\.)+[a-z]{2,63}$/;
-export const TTL_MIN = 60;
-export const TTL_MAX = 86400;
 
 // Lab5: modelul folosit de view-uri (echivalentul CompanyViewModel).
 // Contine doar ce afiseaza/editeaza paginile, nu entitatea ORM.

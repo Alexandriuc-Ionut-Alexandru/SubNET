@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from 'express';
 import type { ZonesAccessor } from '../../NivelAccessDate/ZonesAccessor';
+import { isUniqueViolation } from '../../NivelAccessDate/dbErrors';
 import { DnsZoneViewModel, ZONE_STATUSES, TTL_MIN, TTL_MAX } from '../models/DnsZoneViewModel';
 import { renderView } from '../views/render';
 import { Index } from '../views/Zones/Index';
@@ -8,7 +9,6 @@ import { Create } from '../views/Zones/Create';
 import { Edit } from '../views/Zones/Edit';
 import { NotFound } from '../views/Shared/NotFound';
 
-const UNIQUE_VIOLATION = '23505';
 const DUPLICATE_DOMAIN = 'Exista deja o zona cu acest domeniu.';
 
 // Lab5: controller-ul MVC pentru entitatea DnsZone (echivalentul CompaniesController).
@@ -136,11 +136,6 @@ function parseId(req: Request): number | null {
 
 function notFound(res: Response) {
   renderView(res, <NotFound title="Zona negasita" />, 404);
-}
-
-function isUniqueViolation(err: unknown): boolean {
-  const e = err as { code?: string; driverError?: { code?: string } };
-  return e?.code === UNIQUE_VIOLATION || e?.driverError?.code === UNIQUE_VIOLATION;
 }
 
 function messageFor(msg: unknown): string | null {
