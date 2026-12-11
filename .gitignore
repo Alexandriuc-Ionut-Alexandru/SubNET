@@ -1,0 +1,27 @@
+# Dependinte (se reinstaleaza cu npm install)
+node_modules/
+
+# Build TypeScript
+dist/
+*.tsbuildinfo
+
+# Setari locale si parole - NU se urca pe git (vezi .env.example)
+.env
+.env.*
+!.env.example
+
+# Baza de date: backup-uri si scripturi SQL raman doar local
+# (structura se recreeaza cu: npm run update-database)
+database/
+
+# Loguri
+*.log
+npm-debug.log*
+
+# Editor / sistem de operare
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

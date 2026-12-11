@@ -1,0 +1,41 @@
+{
+  "name": "subnet-dns-platform",
+  "version": "1.0.0",
+  "description": "SubNET - platforma de gestionare a DNS-urilor (PPAW)",
+  "scripts": {
+    "typeorm": "tsx ./node_modules/typeorm/cli.js",
+    "db:create": "tsx src/Repository_CodeFirst/create-database.ts",
+    "migration:add": "tsx ./node_modules/typeorm/cli.js migration:generate --pretty -d src/Repository_CodeFirst/DnsCodeFirstContext.ts",
+    "migration:create": "tsx ./node_modules/typeorm/cli.js migration:create",
+    "migration:show": "tsx ./node_modules/typeorm/cli.js migration:show -d src/Repository_CodeFirst/DnsCodeFirstContext.ts",
+    "migration:revert": "tsx ./node_modules/typeorm/cli.js migration:revert -d src/Repository_CodeFirst/DnsCodeFirstContext.ts",
+    "update-database": "tsx src/Repository_CodeFirst/update-database.ts",
+    "console": "tsx src/ConsoleApp/Program.ts",
+    "loading": "tsx src/ConsoleApp/LoadingDemo.ts",
+    "lab3": "tsx src/console/run-lab3.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "web": "tsx src/WebApp/server.tsx"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
