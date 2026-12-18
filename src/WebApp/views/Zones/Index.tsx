@@ -1,4 +1,5 @@
 import { Layout, Alert } from '../Shared/Layout';
+import { StatusText } from '../Shared/Dns';
 import type { DnsZoneViewModel } from '../../models/DnsZoneViewModel';
 
 interface IndexProps {
@@ -37,11 +38,11 @@ export function Index({ model, message }: IndexProps) {
           <tbody>
             {model.map((z) => (
               <tr key={z.id}>
-                <td><a href={`/Zones/Details/${z.id}`}><strong>{z.domainName}</strong></a></td>
+                <td className="mono"><a href={`/Zones/Details/${z.id}`}><strong>{z.domainName}</strong></a></td>
                 <td>{z.ownerName}<br /><span className="muted small">{z.ownerEmail}</span></td>
-                <td><span className={`badge badge-${z.status}`}>{z.statusText}</span></td>
+                <td><StatusText status={z.status} /></td>
                 <td className="num">{z.defaultTtl} s</td>
-                <td>{z.dnssecEnabled ? 'Da' : 'Nu'}</td>
+                <td>{z.dnssecEnabled ? <span className="tag tag-cyan">ON</span> : <span className="tag tag-off">OFF</span>}</td>
                 <td className="actions">
                   <a href={`/Zones/Edit/${z.id}`}>Editare</a> | <a href={`/Zones/Details/${z.id}`}>Detalii</a>
                 </td>

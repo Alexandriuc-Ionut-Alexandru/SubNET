@@ -1,7 +1,9 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
+import cors from 'cors';
 import { DnsCodeFirstContext, connectionSettings } from '../Repository_CodeFirst/DnsCodeFirstContext';
 import { ZonesAccessor } from '../NivelAccessDate/ZonesAccessor';
 import { ZonesController } from './controllers/ZonesController';
+import { UsersController } from './controllers/UsersController';
 
 // Lab7: proiectul Web API al SubNET (echivalentul proiectului "ASP.NET Web API").
 // Foloseste NivelAccessDate (ZonesAccessor) si LibrarieModele (entitatile), ca aplicatia MVC.
@@ -9,20 +11,30 @@ import { ZonesController } from './controllers/ZonesController';
 // prin DnsCodeFirstContext.
 const PORT = Number(process.env.API_PORT || 5000);
 
+// Lab8: originile (site-urile) care au voie sa apeleze API-ul din browser (CORS).
+// In productie front-end-ul ruleaza pe proiect-mvc-demo.com, iar API-ul pe proiect-api-demo.com.
+const CORS_ORIGINS = (process.env.CORS_ORIGINS
+  || 'http://localhost:5173,http://localhost:3000,http://proiect-mvc-demo.com')
+  .split(',').map((o) => o.trim().toLowerCase()).filter(Boolean);
+
 async function main(): Promise<void> {
   const ctx = new DnsCodeFirstContext();
   await ctx.initialize();
 
   const app = express();
+  app.set('trust proxy', 'loopback');   // in spatele IIS (reverse proxy) pe aceeasi masina
+  app.use(cors({ origin: CORS_ORIGINS }));
   app.use(express.json());
 
   app.get('/api', (_req, res) => {
     res.json({
       name: 'SubNET API',
-      endpoints: ['GET /api/zones', 'GET /api/zones/:id', 'POST /api/zones', 'PUT /api/zones/:id'],
+      endpoints: ['GET /api/zones', 'GET /api/zones/:id', 'POST /api/zones', 'PUT /api/zones/:id', 'GET /api/users'],
     });
   });
-  app.use('/api/zones', new ZonesController(new ZonesAccessor(ctx)).router);
+  const accessor = new ZonesAccessor(ctx);
+  app.use('/api/zones', new ZonesController(accessor).router);
+  app.use('/api/users', new UsersController(accessor).router);   // Lab8
 
   app.use((req, res) => {
     res.status(404).json({ status: 404, title: 'Ruta negasita', detail: `${req.method} ${req.path} nu exista.` });

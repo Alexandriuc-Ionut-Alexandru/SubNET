@@ -9,6 +9,8 @@ dist/
 .env
 .env.*
 !.env.example
+# adresa publica a API-ului pentru build-ul front-end-ului (fara secrete)
+!frontend/.env.production
 
 # Baza de date: backup-uri si scripturi SQL raman doar local
 # (structura se recreeaza cu: npm run update-database)

@@ -1,4 +1,5 @@
 import { Layout, Alert } from '../Shared/Layout';
+import { TypeTag } from '../Shared/Dns';
 import type { DnsRecordViewModel } from '../../models/DnsRecordViewModel';
 
 interface IndexProps {
@@ -41,10 +42,10 @@ export function Index({ model, message }: IndexProps) {
           <tbody>
             {model.map((r) => (
               <tr key={r.id}>
-                <td><a href={`/Zones/Details/${r.zoneId}`}>{r.domainName}</a></td>
+                <td className="mono"><a href={`/Zones/Details/${r.zoneId}`}>{r.domainName}</a></td>
                 <td>{r.ownerName}</td>
-                <td><code>{r.recordType}</code></td>
-                <td>{r.fqdn}</td>
+                <td><TypeTag recordType={r.recordType} /></td>
+                <td className="mono">{r.fqdn}</td>
                 <td className="value" title={r.recordValue.length > VALUE_PREVIEW ? r.recordValue : undefined}>
                   {r.recordValue.length > VALUE_PREVIEW ? `${r.recordValue.slice(0, VALUE_PREVIEW)}...` : r.recordValue}
                 </td>

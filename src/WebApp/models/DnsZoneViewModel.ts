@@ -29,11 +29,7 @@ export class DnsZoneViewModel {
   dnssecEnabled = false;      // checkbox
   createdAt: Date | null = null;
   nameservers: { hostName: string; ipAddress: string | null; isPrimary: boolean }[] = [];
-  records: { recordType: string; hostName: string; recordValue: string; ttl: number }[] = [];
-
-  get statusText(): string {
-    return ZONE_STATUSES.find((s) => s.value === this.status)?.text ?? this.status;
-  }
+  records: { id: number; recordType: string; hostName: string; recordValue: string; ttl: number; priority: number }[] = [];
 
   // Entitate (LibrarieModele) -> ViewModel
   static async fromEntity(zone: DnsZone, withDetails = false): Promise<DnsZoneViewModel> {
@@ -49,7 +45,9 @@ export class DnsZoneViewModel {
     vm.createdAt = zone.createdAt;
     if (withDetails) {
       vm.nameservers = (zone.nameservers ?? []).map(({ hostName, ipAddress, isPrimary }) => ({ hostName, ipAddress, isPrimary }));
-      vm.records = (await zone.records ?? []).map(({ recordType, hostName, recordValue, ttl }) => ({ recordType, hostName, recordValue, ttl }));
+      vm.records = (await zone.records ?? [])
+        .map(({ id, recordType, hostName, recordValue, ttl, priority }) => ({ id, recordType, hostName, recordValue, ttl, priority }))
+        .sort((a, b) => a.id - b.id);
     }
     return vm;
   }

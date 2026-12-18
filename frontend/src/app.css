@@ -1,0 +1,23 @@
+/* Stiluri specifice front-end-ului (restul vine din src/WebApp/public/site.css) */
+.head-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+.endpoint {
+  font: 12px var(--mono); color: var(--muted); padding: 4px 10px;
+  border: 1px dashed var(--line); border-radius: 6px; white-space: nowrap;
+}
+.endpoint b { color: var(--yellow); font-weight: 600; }
+
+.loading { color: var(--muted); font-family: var(--mono); font-size: 13px; }
+.loading::before { content: "> "; color: var(--cyan); }
+
+.row-actions { display: flex; align-items: center; gap: 16px; margin: 12px 0 0; }
+
+.form-error {
+  margin: 0 0 16px; padding: 10px 12px; border-radius: 6px;
+  color: #ff4d9d; background: var(--magenta-soft); border: 1px solid rgba(255, 0, 127, .45); font: 13px var(--mono);
+}
+
+.btn:disabled, .cli-run:disabled { opacity: .6; cursor: progress; }
+
+.cli-error { margin: 8px 2px 0; color: #ff4d9d; font: 12px var(--mono); }
+.api-url { color: var(--muted); }

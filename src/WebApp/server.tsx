@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { DnsCodeFirstContext, connectionSettings } from '../Repository_CodeFirst/DnsCodeFirstContext';
@@ -21,6 +22,12 @@ async function main(): Promise<void> {
   const app = express();
   app.use(express.urlencoded({ extended: false }));
   app.use(express.static(path.join(__dirname, 'public')));
+
+  // Lab8: front-end-ul React (build-ul din dist/frontend), servit la /app
+  const frontendDir = [path.join(__dirname, '..', 'frontend'), path.join(__dirname, '..', '..', 'dist', 'frontend')]
+    .find((dir) => fs.existsSync(path.join(dir, 'index.html')));
+  if (frontendDir) app.use('/app', express.static(frontendDir));
+  else app.get('/app', (_req, res) => { res.status(503).type('text').send('Front-end-ul nu este construit. Ruleaza: npm run build'); });
 
   app.get('/', (_req, res) => res.redirect('/Zones'));
   app.use('/Zones', new ZonesController(new ZonesAccessor(ctx)).router);

@@ -30,8 +30,30 @@ export class ZonesController {
     r.post('/Create', this.createPost);
     r.get('/Edit/:id', this.editGet);
     r.post('/Edit/:id', this.editPost);
+    r.get('/Query', this.query);
+    r.post('/Dnssec/:id', this.toggleDnssec);
     return r;
   }
+
+  // GET /Zones/Query?z=proiect-dns.ro  (bara SUBNET_CLI din layout) -> detaliile zonei
+  query = async (req: Request, res: Response) => {
+    const domain = String(req.query.z ?? '').trim().toLowerCase().replace(/\.$/, '');
+    const zone = domain ? await this.accessor.getZoneByDomain(domain) : null;
+    if (!zone) {
+      return renderView(res, <NotFound title="Zona negasita" detail={domain ? `Nicio zona pentru "${domain}".` : undefined} />, 404);
+    }
+    res.redirect(`/Zones/Details/${zone.id}`);
+  };
+
+  // POST /Zones/Dnssec/5  (comutatorul DNSSEC din Details) -> inverseaza dnssecEnabled
+  toggleDnssec = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    const zone = id ? await this.accessor.getZoneByIdShallow(id) : null;
+    if (!id || !zone) return notFound(res);
+    const { userId, domainName, status, defaultTtl } = zone;
+    await this.accessor.updateZone(id, { userId, domainName, status, defaultTtl, dnssecEnabled: !zone.dnssecEnabled });
+    res.redirect(`/Zones/Details/${id}?msg=${zone.dnssecEnabled ? 'dnssec-off' : 'dnssec-on'}`);
+  };
 
   // GET /Zones
   index = async (req: Request, res: Response) => {
@@ -141,5 +163,7 @@ function notFound(res: Response) {
 function messageFor(msg: unknown): string | null {
   if (msg === 'created') return 'Zona a fost creata.';
   if (msg === 'updated') return 'Modificarile au fost salvate.';
+  if (msg === 'dnssec-on') return 'DNSSEC a fost activat.';
+  if (msg === 'dnssec-off') return 'DNSSEC a fost dezactivat.';
   return null;
 }
