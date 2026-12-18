@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   app.get('/api', (_req, res) => {
     res.json({
       name: 'SubNET API',
-      endpoints: ['GET /api/zones', 'GET /api/zones/:id', 'POST /api/zones', 'PUT /api/zones/:id', 'GET /api/users'],
+      endpoints: ['GET /api/zones', 'GET /api/zones/:id', 'POST /api/zones', 'PUT /api/zones/:id', 'DELETE /api/zones/:id', 'GET /api/users'],
     });
   });
   const accessor = new ZonesAccessor(ctx);

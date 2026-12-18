@@ -37,6 +37,7 @@ export function Index({ model, message }: IndexProps) {
               <th>Valoare</th>
               <th className="num">TTL</th>
               <th className="num">Prioritate</th>
+              <th />
             </tr>
           </thead>
           <tbody>
@@ -51,6 +52,7 @@ export function Index({ model, message }: IndexProps) {
                 </td>
                 <td className="num">{r.ttl}</td>
                 <td className="num">{r.hasPriority ? r.priority : '-'}</td>
+                <td className="actions"><a className="link-danger" href={`/Records/Delete/${r.id}`}>Stergere</a></td>
               </tr>
             ))}
           </tbody>

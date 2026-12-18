@@ -1,6 +1,6 @@
 import type { DataSource, EntityManager } from 'typeorm';
 import {
-  User, Plan, Subscription, Invoice, DnsZone, DnsRecord, DnsAuditLog, DnsHealthCheck, DnsNameserver,
+  User, Plan, Subscription, Invoice, DnsZone, DnsRecord, DnsAuditLog, DnsHealthCheck, DnsNameserver, ZONE_NOT_DELETED,
 } from '../LibrarieModele';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -74,10 +74,11 @@ export class Configuration {
         { userId: alex.id, domainName: 'proiect-dns.ro', status: 'active' },
         { userId: admin.id, domainName: 'cloud-lab.ro', status: 'active' },
       ],
-      ['domainName'],
+      // Lab9: domain_name este unic doar intre zonele nesterse (index partial) -> ON CONFLICT ... WHERE
+      { conflictPaths: ['domainName'], indexPredicate: ZONE_NOT_DELETED },
     );
-    const proiect = await zones.findOneByOrFail({ domainName: 'proiect-dns.ro' });
-    const cloud = await zones.findOneByOrFail({ domainName: 'cloud-lab.ro' });
+    const proiect = await zones.findOneByOrFail({ domainName: 'proiect-dns.ro', isDeleted: false });
+    const cloud = await zones.findOneByOrFail({ domainName: 'cloud-lab.ro', isDeleted: false });
 
     const records = em.getRepository(DnsRecord);
     const ensureRecord = async (zone: DnsZone, data: Partial<DnsRecord>) => {

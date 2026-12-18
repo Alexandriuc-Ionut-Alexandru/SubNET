@@ -92,6 +92,18 @@ h2 { font: 600 16px/1.3 var(--mono); margin: 30px 0 12px; color: #fff; letter-sp
 .btn:hover { text-decoration: none; background: var(--cyan-soft); box-shadow: var(--glow-cyan); }
 .btn-primary { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
 .btn-primary:hover { background: #5ff6ff; }
+/* Lab9: actiunile de stergere */
+.btn-danger { color: var(--magenta); border-color: rgba(255, 0, 127, .6); }
+.btn-danger:hover { background: var(--magenta-soft); box-shadow: 0 0 0 1px rgba(255, 0, 127, .4), 0 0 18px rgba(255, 0, 127, .2); }
+.btn-danger-solid { color: #fff; background: var(--magenta); border-color: var(--magenta); }
+.btn-danger-solid:hover { background: #ff3399; }
+.head-actions { display: flex; gap: 10px; }
+.link-danger { color: var(--magenta); }
+.confirm { border-color: rgba(255, 0, 127, .5); max-width: 680px; }
+.confirm .kv { grid-template-columns: 130px minmax(0, 1fr); margin: 14px 0 18px; }
+.confirm-note { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.confirm-note strong { color: var(--text); }
+.card-foot { margin-top: 10px; text-align: right; font: 12px var(--mono); }
 
 .alert {
   margin: 0 0 16px; padding: 10px 14px; border-radius: 8px;

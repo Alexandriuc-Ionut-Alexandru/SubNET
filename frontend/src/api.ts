@@ -92,5 +92,6 @@ export const api = {
     request<ZoneDetailsDto>('/zones', { method: 'POST', body: JSON.stringify(input) }),
   updateZone: (id: number, input: ZoneInput) =>                                                    // Put
     request<ZoneDetailsDto>(`/zones/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+  deleteZone: (id: number) => request<void>(`/zones/${id}`, { method: 'DELETE' }),               // Delete (Lab9, logic)
   getUsers: (signal?: AbortSignal) => request<UserDto[]>('/users', { signal }),
 };

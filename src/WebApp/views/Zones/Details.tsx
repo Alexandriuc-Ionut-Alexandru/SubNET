@@ -25,7 +25,10 @@ export function Details({ model, message }: DetailsProps) {
             {model.createdAt ? <> · creata la {model.createdAt.toLocaleDateString('ro-RO')}</> : null}
           </p>
         </div>
-        <a className="btn" href={`/Zones/Edit/${model.id}`}>Editare</a>
+        <div className="head-actions">
+          <a className="btn" href={`/Zones/Edit/${model.id}`}>Editare</a>
+          <a className="btn btn-danger" href={`/Zones/Delete/${model.id}`}>Stergere</a>
+        </div>
       </div>
 
       <Alert message={message} />
@@ -76,6 +79,9 @@ export function Details({ model, message }: DetailsProps) {
                 <dt>PRIORITATE</dt><dd>{r.recordType === 'MX' ? r.priority : '-'}</dd>
                 <dt>STATUS</dt><dd><StatusText status={model.status} dnssec={model.dnssecEnabled} /></dd>
               </dl>
+              <p className="card-foot">
+                <a className="link-danger" href={`/Records/Delete/${r.id}?returnTo=/Zones/Details/${model.id}`}>Sterge</a>
+              </p>
             </article>
           ))}
         </div>

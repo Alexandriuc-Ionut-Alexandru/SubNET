@@ -16,6 +16,8 @@ const DUPLICATE_DOMAIN = 'Exista deja o zona cu acest domeniu.';
 //   GET  /api/zones/:id  -> Get(int id)    detaliile unei zone      200 | 404
 //   POST /api/zones      -> Post(zona)     adaugare                 201 | 400 | 409
 //   PUT  /api/zones/:id  -> Put(id, zona)  actualizare              200 | 400 | 404 | 409
+//   DELETE /api/zones/:id -> Delete(id)    stergere LOGICA (Lab9)   204 | 404
+// Lab9: Get si GetAll nu mai intorc zonele sterse logic (filtrul este in ZonesAccessor).
 export class ZonesController {
   constructor(private readonly accessor: ZonesAccessor) {}
 
@@ -25,8 +27,16 @@ export class ZonesController {
     r.get('/:id', this.getById);
     r.post('/', this.post);
     r.put('/:id', this.put);
+    r.delete('/:id', this.delete);
     return r;
   }
+
+  // DELETE /api/zones/5  -> Lab9: stergere LOGICA; un al doilea DELETE pe aceeasi zona da 404
+  delete = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    if (!id || !(await this.accessor.softDeleteZone(id))) return notFound(res, req.params.id);
+    res.status(204).end();
+  };
 
   // GET /api/zones
   getAll = async (_req: Request, res: Response) => {

@@ -25,7 +25,7 @@ export function App() {
   let page;
   switch (route.name) {
     case 'list': page = <ZoneList message={message} />; break;
-    case 'details': page = <ZoneDetails key={route.id} id={route.id} message={message} />; break;
+    case 'details': page = <ZoneDetails key={route.id} id={route.id} message={message} onDeleted={done} />; break;
     case 'create': page = <ZoneForm key="create" onSaved={done} />; break;
     case 'edit': page = <ZoneForm key={`edit-${route.id}`} id={route.id} onSaved={done} />; break;
     default:

@@ -21,3 +21,6 @@
 
 .cli-error { margin: 8px 2px 0; color: #ff4d9d; font: 12px var(--mono); }
 .api-url { color: var(--muted); }
+
+/* Lab9: eroare la stergerea prin API */
+.alert-error { color: var(--magenta); background: var(--magenta-soft); border-color: rgba(255, 0, 127, .5); }

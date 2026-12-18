@@ -120,6 +120,22 @@
         },
         "description": "Ruleaza intai 'Post - zona noua': id-ul zonei create este salvat in variabila newZoneId."
       }
+    },
+    {
+      "name": "Delete - stergere logica (204)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/zones/{{newZoneId}}",
+        "description": "Lab9: zona este doar marcata is_deleted = true. Dupa stergere, Get(id) pe aceeasi zona da 404, iar Get() nu o mai contine."
+      }
+    },
+    {
+      "name": "Delete - zona deja stearsa (404)",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/zones/{{newZoneId}}",
+        "description": "Lab9: ruleaza dupa 'Delete - stergere logica'. Zona stearsa logic nu mai poate fi gasita, deci raspunsul este 404."
+      }
     }
   ]
 }

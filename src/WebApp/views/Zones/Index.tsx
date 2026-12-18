@@ -44,7 +44,8 @@ export function Index({ model, message }: IndexProps) {
                 <td className="num">{z.defaultTtl} s</td>
                 <td>{z.dnssecEnabled ? <span className="tag tag-cyan">ON</span> : <span className="tag tag-off">OFF</span>}</td>
                 <td className="actions">
-                  <a href={`/Zones/Edit/${z.id}`}>Editare</a> | <a href={`/Zones/Details/${z.id}`}>Detalii</a>
+                  <a href={`/Zones/Edit/${z.id}`}>Editare</a> | <a href={`/Zones/Details/${z.id}`}>Detalii</a> |{' '}
+                  <a className="link-danger" href={`/Zones/Delete/${z.id}`}>Stergere</a>
                 </td>
               </tr>
             ))}

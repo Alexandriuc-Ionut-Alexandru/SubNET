@@ -5,12 +5,16 @@ import { TTL_MIN, TTL_MAX } from '../models/DnsZoneViewModel';
 import { renderView } from '../views/render';
 import { Index } from '../views/Records/Index';
 import { Create, type RecordFormProps } from '../views/Records/Create';
+import { Delete } from '../views/Records/Delete';
+import { NotFound } from '../views/Shared/NotFound';
 
 // Lab6: controller-ul MVC pentru a doua entitate, DnsRecord (echivalentul CarsController).
 // Pornit ca un controller "empty", cu actiunile Index si Create adaugate manual.
 // Rute:  GET  /Records                 -> Index
 //        GET  /Records/Create[?zoneId] -> Create (formular gol; zona poate fi preselectata)
 //        POST /Records/Create          -> Create (salvare)
+//        GET  /Records/Delete/:id      -> Delete (confirmare)              Lab9
+//        POST /Records/Delete/:id      -> DeleteConfirmed (stergere FIZICA)
 export class RecordsController {
   constructor(private readonly accessor: RecordsAccessor) {}
 
@@ -19,6 +23,8 @@ export class RecordsController {
     r.get('/', this.index);
     r.get('/Create', this.createGet);
     r.post('/Create', this.createPost);
+    r.get('/Delete/:id', this.deleteGet);
+    r.post('/Delete/:id', this.deletePost);
     return r;
   }
 
@@ -26,7 +32,7 @@ export class RecordsController {
   index = async (req: Request, res: Response) => {
     const records = await this.accessor.getAllRecords();
     const model = records.map((r) => DnsRecordViewModel.fromEntity(r));
-    renderView(res, <Index model={model} message={req.query.msg === 'created' ? 'Inregistrarea a fost adaugata.' : null} />);
+    renderView(res, <Index model={model} message={messageFor(req.query.msg)} />);
   };
 
   // GET /Records/Create
@@ -62,6 +68,22 @@ export class RecordsController {
     res.redirect('/Records?msg=created');
   };
 
+  // GET /Records/Delete/5[?returnTo=/Zones/Details/2]  -> pagina de confirmare
+  deleteGet = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    const record = id ? await this.accessor.getRecordById(id) : null;
+    if (!record) return notFound(res);
+    renderView(res, <Delete model={DnsRecordViewModel.fromEntity(record)} returnTo={safeReturnTo(req.query.returnTo)} />);
+  };
+
+  // POST /Records/Delete/5  -> Lab9: stergere FIZICA (DELETE FROM dns_records)
+  deletePost = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    const deleted = id ? await this.accessor.deleteRecord(id) : null;
+    if (!deleted) return notFound(res);
+    res.redirect(`${safeReturnTo(req.body?.returnTo)}?msg=record-deleted`);
+  };
+
   // Datele pentru formular, inclusiv optiunile listelor de selectie
   private async formProps(model: DnsRecordViewModel, errors: Record<string, string>): Promise<RecordFormProps> {
     const zones = await this.accessor.getAllZones();
@@ -77,4 +99,25 @@ export class RecordsController {
       ttlMax: TTL_MAX,
     };
   }
+}
+
+function parseId(req: Request): number | null {
+  const id = Number(req.params.id);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+function notFound(res: Response) {
+  renderView(res, <NotFound title="Inregistrare negasita" />, 404);
+}
+
+// Dupa stergere ne intoarcem doar pe pagini interne cunoscute (fara open redirect)
+function safeReturnTo(value: unknown): string {
+  const path = String(value ?? '');
+  return /^\/Zones\/Details\/\d+$/.test(path) ? path : '/Records';
+}
+
+function messageFor(msg: unknown): string | null {
+  if (msg === 'created') return 'Inregistrarea a fost adaugata.';
+  if (msg === 'record-deleted') return 'Inregistrarea a fost stearsa definitiv.';
+  return null;
 }

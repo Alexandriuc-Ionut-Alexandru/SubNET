@@ -7,6 +7,7 @@ import { Index } from '../views/Zones/Index';
 import { Details } from '../views/Zones/Details';
 import { Create } from '../views/Zones/Create';
 import { Edit } from '../views/Zones/Edit';
+import { Delete } from '../views/Zones/Delete';
 import { NotFound } from '../views/Shared/NotFound';
 
 const DUPLICATE_DOMAIN = 'Exista deja o zona cu acest domeniu.';
@@ -19,6 +20,8 @@ const DUPLICATE_DOMAIN = 'Exista deja o zona cu acest domeniu.';
 //        POST /Zones/Create        -> Create (salvare)
 //        GET  /Zones/Edit/:id      -> Edit (formular completat)
 //        POST /Zones/Edit/:id      -> Edit (salvare)
+//        GET  /Zones/Delete/:id    -> Delete (confirmare)            Lab9
+//        POST /Zones/Delete/:id    -> DeleteConfirmed (stergere LOGICA)
 export class ZonesController {
   constructor(private readonly accessor: ZonesAccessor) {}
 
@@ -30,6 +33,8 @@ export class ZonesController {
     r.post('/Create', this.createPost);
     r.get('/Edit/:id', this.editGet);
     r.post('/Edit/:id', this.editPost);
+    r.get('/Delete/:id', this.deleteGet);
+    r.post('/Delete/:id', this.deletePost);
     r.get('/Query', this.query);
     r.post('/Dnssec/:id', this.toggleDnssec);
     return r;
@@ -124,6 +129,21 @@ export class ZonesController {
     }
   };
 
+  // GET /Zones/Delete/5  -> pagina de confirmare
+  deleteGet = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    const zone = id ? await this.accessor.getZoneById(id) : null;
+    if (!zone) return notFound(res);
+    renderView(res, <Delete model={await DnsZoneViewModel.fromEntity(zone, true)} />);
+  };
+
+  // POST /Zones/Delete/5  -> Lab9: stergere LOGICA (zona ramane in baza cu is_deleted = true)
+  deletePost = async (req: Request, res: Response) => {
+    const id = parseId(req);
+    if (!id || !(await this.accessor.softDeleteZone(id))) return notFound(res);
+    res.redirect('/Zones?msg=deleted');
+  };
+
   // Validarea din ViewModel + reguli care au nevoie de baza de date
   private async validate(model: DnsZoneViewModel): Promise<Record<string, string>> {
     const errors = model.validate();
@@ -163,6 +183,8 @@ function notFound(res: Response) {
 function messageFor(msg: unknown): string | null {
   if (msg === 'created') return 'Zona a fost creata.';
   if (msg === 'updated') return 'Modificarile au fost salvate.';
+  if (msg === 'deleted') return 'Zona a fost stearsa (logic): nu mai apare in aplicatie, dar istoricul ei ramane in baza.';
+  if (msg === 'record-deleted') return 'Inregistrarea a fost stearsa definitiv.';
   if (msg === 'dnssec-on') return 'DNSSEC a fost activat.';
   if (msg === 'dnssec-off') return 'DNSSEC a fost dezactivat.';
   return null;

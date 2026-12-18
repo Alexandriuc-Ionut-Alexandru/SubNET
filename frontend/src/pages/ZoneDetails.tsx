@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { api } from '../api';
 import { href } from '../router';
 import { useApi } from '../useApi';
@@ -6,14 +7,35 @@ import { StatusText, TypeTag, toneOf } from '../../../src/WebApp/views/Shared/Dn
 
 const VALUE_PREVIEW = 46;
 
-// Detaliile unei zone: GET /api/zones/:id
-export function ZoneDetails({ id, message }: { id: number; message: string | null }) {
+interface ZoneDetailsProps {
+  id: number;
+  message: string | null;
+  onDeleted: (text: string, to: string) => void;
+}
+
+// Detaliile unei zone: GET /api/zones/:id; butonul Stergere apeleaza DELETE /api/zones/:id (Lab9)
+export function ZoneDetails({ id, message, onDeleted }: ZoneDetailsProps) {
   const { data: zone, error, loading, reload } = useApi((signal) => api.getZone(id, signal), [id]);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (loading && !zone) return <Loading />;
   if (error || !zone) return <LoadError error={error ?? new Error('Zona nu a putut fi incarcata.')} onRetry={reload} />;
 
   const primary = zone.nameservers.find((n) => n.isPrimary);
+
+  async function remove() {
+    if (!zone || !window.confirm(`Stergi zona ${zone.domainName}? Ea ramane in baza, marcata ca stearsa.`)) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api.deleteZone(zone.id);
+      onDeleted(`Zona ${zone.domainName} a fost stearsa (logic).`, href.list);
+    } catch (err) {
+      setDeleteError((err as Error).message);
+      setDeleting(false);
+    }
+  }
 
   return (
     <>
@@ -29,10 +51,14 @@ export function ZoneDetails({ id, message }: { id: number; message: string | nul
         <div className="head-actions">
           <Endpoint method="GET" path={`/api/zones/${zone.id}`} />
           <a className="btn" href={href.edit(zone.id)}>Editare</a>
+          <button type="button" className="btn btn-danger" onClick={remove} disabled={deleting}>
+            {deleting ? 'Se sterge...' : 'Stergere'}
+          </button>
         </div>
       </div>
 
       {message ? <p className="alert" role="status">{message}</p> : null}
+      {deleteError ? <p className="alert alert-error" role="alert">{deleteError}</p> : null}
 
       <div className="chips">
         <div className="chip chip-cyan">
